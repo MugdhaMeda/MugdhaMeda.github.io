@@ -411,8 +411,44 @@
       <div class="grid">
 
         <!-- Card order here = display order. To reorder, move whole <article> blocks.
-             Current order: Volumetric, IGVC, Full-Stack AV, Variable Ride-Height,
+             Current order: Spinning Drum Docking, Volumetric, IGVC, Full-Stack AV, Variable Ride-Height,
              Adaptive Exercise, Steer-by-Wire, then Spacecraft / MCL / Jansen. -->
+
+        <!-- Spinning drum docking (carousel: labeled photo + 3 videos) -->
+        <article class="card">
+          <div class="carousel" data-carousel>
+            <div class="slides">
+              <div class="slide"><img src="assets/img/spinning_docking_labeled.jpeg" alt="Crazyflie and the spinning slotted drum test rig, labeled" loading="lazy"></div>
+              <div class="slide">
+                <video autoplay muted loop playsinline preload="metadata" controls>
+                  <source src="assets/video/hover_enter.mp4" type="video/mp4"></video>
+              </div>
+              <div class="slide">
+                <video autoplay muted loop playsinline preload="metadata" controls>
+                  <source src="assets/video/FullPipeline_SingleSwoopx2.75.mp4" type="video/mp4"></video>
+              </div>
+              <div class="slide">
+                <video autoplay muted loop playsinline preload="metadata" controls>
+                  <source src="assets/video/FullPipeline_Robust_Swoop_Croppedx2.75.mp4" type="video/mp4"></video>
+              </div>
+              <!-- ADD A PHOTO: <div class="slide"><img src="assets/img/YOUR_FILE.jpg" alt="describe it" loading="lazy"></div> -->
+            </div>
+            <button class="cbtn prev" aria-label="Previous">&#8249;</button>
+            <button class="cbtn next" aria-label="Next">&#8250;</button>
+            <div class="dots"></div>
+          </div>
+          <div class="body">
+            <h3>Autonomous Drone Docking into a Spinning Drum with a Single ToF Beam</h3>
+            <div class="meta">Nano-quadcopter estimation and control with limited sensing <span class="sep">·</span> 2026</div>
+            <p class="desc">A Crazyflie nano-quadcopter has to find, track, and fly through one of three windows in a drum spinning at up to 7.5 rpm, with no camera and no global position. All it has is one forward ToF beam (a wide, noisy 27° cone) and optical flow that drifts. The trick is to use the one thing we know in advance, the drum radius. I built a custom 2D sim and a drift-free body-frame estimator: a Gauss-Newton fit on wall points pins the drum center to a <b>median of 6 cm</b>, and slot-edge timing gives the spin rate to about <b>1% error</b>. A causal state machine, built from characterizing the ToF cone against OptiTrack, pulls clean wall points and window edges out of the raw range. A feedforward + PID swoop then co-rotates with the drum and goes in: <b>about 90% enter on the first try</b>, and the rest retry on their own and make it on the second.</p>
+            <div class="tags"><span class="tag">state estimation</span><span class="tag">Gauss-Newton</span><span class="tag">feedforward + PID</span><span class="tag">Crazyflie</span><span class="tag">ToF sensing</span></div>
+            <div class="links">
+              <a class="lnk" href="assets/reports/docking-spinning-final-report.pdf" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M14 3v5h5M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/></svg> Report</a>
+              <a class="lnk" href="assets/reports/ACSI_Final_Presentation.pdf" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M14 3v5h5M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/></svg> Presentation</a>
+              <a class="lnk" href="assets/video/Team2_ACSI_FinalDemoVideo.mp4" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M7 17 17 7M17 7H9M17 7v8"/></svg> Demo video</a>
+            </div>
+          </div>
+        </article>
 
         <!-- Volumetric display (carousel: 2 videos) -->
         <article class="card">
