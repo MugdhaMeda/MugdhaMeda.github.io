@@ -12,6 +12,7 @@
    [EDIT: ABOUT]       About text + toolbox
    [EDIT: EXPERIENCE]  Work-history timeline (on the About tab)
    [EDIT: EDUCATION]   Education timeline (on the About tab)
+   [EDIT: AWARDS]      Honors & Awards list (About tab, after Education)
    [EDIT: FOOTER]      Footer links
    [EDIT: LINKS]       LinkedIn / email / resume links (also repeated in footer)
 
@@ -233,6 +234,12 @@
   .tl-org{margin:1px 0 0;font-size:14px;color:var(--muted)}
   .tl-date{margin:3px 0 0;font-size:12.5px;color:var(--faint)}
   .tl-note{margin:7px 0 0;font-size:13.5px;color:var(--muted)}
+
+  /* ---------- honors & awards (About tab) ---------- */
+  .awards{list-style:none;margin:4px 0 8px;padding:0;max-width:720px}
+  .awards li{position:relative;padding:0 0 14px 22px;font-size:14.5px;color:var(--muted)}
+  .awards li::before{content:"";position:absolute;left:3px;top:9px;width:7px;height:7px;border-radius:2px;background:var(--strip)}
+  .awards b{color:var(--ink);font-weight:600}
 
   /* ---------- resume tab embed ---------- */
   .resume-embed{margin-top:18px;border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;height:min(84vh,1100px);background:#fafafa}
@@ -786,6 +793,19 @@
           <p class="tl-date">2021 - 2025 &middot; GPA 9.04/10</p>
         </div>
       </div>
+
+      <!-- ==================== [EDIT: AWARDS] ====================
+           One <li> per item: bold headline, then a short plain detail. -->
+      <div class="strip">
+        <h2>Honors &amp; Awards</h2>
+      </div>
+      <ul class="awards">
+        <li><b>1st place, AutoNav Design Competition, IGVC 2023</b> (Oakland University, MI), with Team Abhiyaan's autonomous ground vehicle.</li>
+        <li><b>Young Research Fellowship, IIT Madras (2023)</b>, one of 28 selected from 270 applicants.</li>
+        <li><b>Indian Patent Application 202341083243</b>, a variable ride-height Martian rover suspension that climbs 30% steeper gradients than a rocker-bogie.</li>
+        <li><b>3rd of 350+ teams, Hack-cident 2023</b> (national hackathon on reducing road fatalities). The result secured ₹15L in funding, and I built the autonomous shuttle that became our proof of concept.</li>
+        <li><b>JEE Advanced 2021: rank 1058</b> of about 150,000 candidates (top 1%).</li>
+      </ul>
 
       <!-- [EDIT: INTERESTS] hidden for now. To show "Other Interests" again,
            uncomment this strip heading AND the .interests cards block below. -->
