@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<!--
+  PROJECT PAGE: Rotor and Swash Plate Dynamics (B.Tech thesis)
+  Linked from the rotor card on index.html (the whole card is clickable).
+  Same template as spinning-drum-docking.html. Figures are in assets/img/rotor/.
+  STYLE RULE: no em-dashes, plain first-person copy.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rotor and Swash Plate Dynamics - Mugdha Meda</title>
+<meta name="description" content="B.Tech thesis: multibody model of a helicopter rotor and swash plate in MSC ADAMS, validated against MATLAB ODE solutions.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#ffffff; --ink:#161616; --muted:#565656; --faint:#8a8a8a;
+    --line:#e6e6e6; --line-2:#f0f0f0; --strip:#111111; --strip-ink:#ffffff;
+    --radius:12px; --maxw:860px;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;line-height:1.65;-webkit-font-smoothing:antialiased}
+  a{color:inherit;text-decoration:none}
+  .wrap{max-width:var(--maxw);margin:0 auto;padding-inline:22px}
+
+  /* nav (same look as the main site; tabs link back to index.html) */
+  nav{position:sticky;top:0;z-index:50;background:#fff;border-bottom:1px solid var(--line)}
+  .nav-in{display:flex;align-items:center;justify-content:space-between;height:62px;gap:16px;max-width:1080px;margin:0 auto;padding-inline:22px}
+  .brand{font-weight:700;letter-spacing:-.01em;font-size:16px}
+  .tabs{display:flex;gap:4px;align-items:center}
+  .tab-btn{font-size:14px;font-weight:500;color:var(--muted);padding:8px 14px;border-radius:8px;transition:.15s}
+  .tab-btn:hover{color:var(--ink);background:var(--line-2)}
+  .tab-btn.active{color:#fff;background:var(--strip)}
+  @media(max-width:560px){
+    .nav-in{height:auto;flex-direction:column;align-items:flex-start;padding-block:12px;gap:10px}
+    .tabs{width:100%} .tab-btn{flex:1;text-align:center;padding:8px 6px}
+  }
+
+  /* header */
+  .back{display:inline-flex;align-items:center;gap:6px;font-size:13.5px;color:var(--muted);margin:28px 0 18px}
+  .back:hover{color:var(--ink)}
+  .back svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:1.8}
+  h1{font-size:clamp(1.7rem,4.4vw,2.5rem);font-weight:800;letter-spacing:-.02em;line-height:1.12;margin:0 0 10px}
+  .meta{font-size:13.5px;color:var(--faint);margin-bottom:20px}
+  .meta .sep{opacity:.5;padding:0 6px}
+  .lead{font-size:1.06rem;color:var(--muted);margin:0 0 20px}
+  .lead b{color:var(--ink);font-weight:600}
+  .btn-row{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 8px}
+  .btn{display:inline-flex;align-items:center;gap:8px;font-size:13.5px;font-weight:600;padding:9px 15px;border-radius:9px;border:1px solid var(--line);background:#fff;transition:.15s}
+  .btn:hover{border-color:var(--ink)}
+  .btn.solid{background:var(--strip);color:#fff;border-color:var(--strip)}
+  .btn svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:1.8}
+
+  /* stat tiles */
+  .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin:26px 0 6px}
+  .stat{border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+  .stat b{display:block;font-size:1.5rem;font-weight:800;letter-spacing:-.02em}
+  .stat span{font-size:12.5px;color:var(--muted)}
+
+  /* sections */
+  .strip{background:var(--strip);color:var(--strip-ink);border-radius:10px;padding:13px 20px;margin:44px 0 18px}
+  .strip h2{margin:0;font-size:1.12rem;font-weight:700;letter-spacing:-.01em}
+  .sec p,.sec li{color:var(--muted);font-size:15.5px}
+  .sec p b,.sec li b{color:var(--ink);font-weight:600}
+  .sec h3{font-size:1.02rem;margin:26px 0 6px}
+  .sec ul{padding-left:20px}
+  .sec li{margin-bottom:6px}
+  .eq{font-family:"Cambria Math","STIX Two Math","Times New Roman",serif;font-size:1.06rem;color:var(--ink);background:#fafafa;border:1px solid var(--line-2);border-radius:8px;padding:10px 14px;margin:12px 0;overflow-x:auto;white-space:nowrap}
+  .eq i,.m{font-family:"Cambria Math","STIX Two Math","Times New Roman",serif;font-style:italic}
+
+  /* figures + videos */
+  figure{margin:20px 0 24px}
+  figure img,figure video{width:100%;display:block;border-radius:10px;border:1px solid var(--line);background:#fff}
+  figure video{background:#0b0b0b}
+  figcaption{font-size:13px;color:var(--faint);margin-top:8px;line-height:1.5}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}
+  .three{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;align-items:start}
+  .four{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;align-items:start}
+  @media(max-width:900px){.four{grid-template-columns:1fr 1fr}}
+  .two figure,.three figure,.four figure{margin:0}
+  .narrow{max-width:520px;margin-inline:auto}
+  .narrower{max-width:340px;margin-inline:auto}
+  @media(max-width:700px){.two,.three{grid-template-columns:1fr}}
+
+  footer{border-top:1px solid var(--line);padding-block:34px 46px;margin-top:64px}
+  .foot-in{display:flex;flex-wrap:wrap;gap:18px;justify-content:space-between;align-items:center}
+  footer p{margin:0;color:var(--faint);font-size:13px}
+  .foot-links{display:flex;gap:18px}
+  .foot-links a{color:var(--muted);font-size:13px}
+  .foot-links a:hover{color:var(--ink)}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-in">
+    <a href="../index.html#home" class="brand">Mugdha Meda</a>
+    <div class="tabs">
+      <a class="tab-btn" href="../index.html#home">Home</a>
+      <a class="tab-btn active" href="../index.html#projects">Projects</a>
+      <a class="tab-btn" href="../index.html#resume">Resume</a>
+      <a class="tab-btn" href="../index.html#about">About</a>
+    </div>
+  </div>
+</nav>
+
+<main class="wrap">
+
+  <a class="back" href="../index.html#projects"><svg viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></svg> Back to projects</a>
+
+  <h1>Rotor and Swash Plate Dynamics</h1>
+  <div class="meta">B.Tech Thesis <span class="sep">·</span> IIT Madras <span class="sep">·</span> Nov 2024 to Mar 2025</div>
+
+  <p class="lead">A high fidelity <b>MSC ADAMS</b> multibody model of a helicopter rotor and swash plate, built to study how the blades flap under aerodynamic load. I modeled it in Fusion 360, simulated it in ADAMS with both constant and harmonically varying angle of attack, and checked it against the analytical flapping equations solved in MATLAB. The two matched to within <b>0.001 rad</b>, so the model is a solid base for collective and cyclic pitch control studies.</p>
+
+  <div class="btn-row">
+    <a class="btn solid" href="../assets/reports/helicopter-rotor-dynamics-thesis.pdf" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M14 3v5h5M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/></svg> Thesis</a>
+    <a class="btn" href="../assets/reports/helicopter-rotor-dynamics-poster.pdf" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M14 3v5h5M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/></svg> Poster</a>
+  </div>
+
+  <div class="stats">
+    <div class="stat"><b>0.001 rad</b><span>max flap-angle error, ADAMS vs. MATLAB</span></div>
+    <div class="stat"><b>~6 rad/s</b><span>harmonic flap response, matched by FFT</span></div>
+    <div class="stat"><b>0.021 rad</b><span>flap amplitude under harmonic AoA</span></div>
+  </div>
+
+  <figure style="margin-top:24px"><img src="../assets/img/rotor/rotor_cad.jpg" alt="Rotor and swash plate assembly in Fusion 360" loading="lazy"><figcaption>The rotor and swash plate assembly, modeled in Fusion 360.</figcaption></figure>
+
+  <!-- ===== WHY ===== -->
+  <section class="sec">
+    <div class="strip"><h2>Why blade flapping</h2></div>
+    <p>A helicopter rotor gives you hover and vertical takeoff, but the price is unsteady aerodynamics, flexible blade motion, and a complicated swash plate between the pilot's inputs and the blades. Each blade is hinged so it can flap up and down, and that flapping is what balances lift around the rotor disk. To design any controller on top of it, you first need a model that gets the flapping right.</p>
+    <div class="two">
+      <figure><img src="../assets/img/rotor/blade_dof.png" alt="Blade degrees of freedom" loading="lazy"><figcaption>A blade's degrees of freedom: flap, lead/lag, and feather (pitch).</figcaption></figure>
+      <figure><img src="../assets/img/rotor/flap_element.png" alt="Forces on a flapping blade element" loading="lazy"><figcaption>Forces on a blade element about the flapping hinge.</figcaption></figure>
+    </div>
+  </section>
+
+  <!-- ===== MODEL ===== -->
+  <section class="sec">
+    <div class="strip"><h2>The flapping model</h2></div>
+    <p>Balancing lift, centrifugal, and inertial moments about the flap hinge gives a second-order equation for the flap angle <span class="m">β</span>, driven by the aerodynamic moment from the blade pitch:</p>
+    <div class="eq">I<sub>x</sub> β̈ + (I<sub>x</sub> + m d²) Ω² β = M<sub>β</sub>, &nbsp;&nbsp;&nbsp; M<sub>β</sub> = K ( θ + θ<sub>c</sub> cos(ω<sub>c</sub> t) − β̇ / Ω )</div>
+    <p><span class="m">Ω</span> is the rotor speed, <span class="m">d</span> the hinge offset, <span class="m">θ</span> the collective pitch, and <span class="m">θ<sub>c</sub> cos(ω<sub>c</sub>t)</span> a harmonic pitch input. With constant pitch the blade settles to a steady coning angle <span class="m">β = Kθ / (I<sub>x</sub> + m d²)</span>. I solved these ODEs in MATLAB (ode45) as the reference for every simulation.</p>
+  </section>
+
+  <!-- ===== ADAMS ===== -->
+  <section class="sec">
+    <div class="strip"><h2>Building it up in ADAMS</h2></div>
+    <p>I worked up in steps, validating each one against MATLAB before adding complexity:</p>
+    <ul>
+      <li><b>Single blade, point lift:</b> one hinged blade with lift applied as a point force.</li>
+      <li><b>Single blade, lift as a moment:</b> lift applied as a torque, first with constant AoA, then with harmonic AoA.</li>
+      <li><b>Full rotor and swash plate:</b> a stationary lower plate and a rotating upper plate on a bearing, driven by servos through tie-rods, with pitch links to the blades. Equal servo inputs slide the plate up the spine (collective); unequal inputs tilt it (cyclic). Pitch was varied through the swash plate itself.</li>
+    </ul>
+    <div class="two">
+      <figure><img src="../assets/img/rotor/blade_adams.jpg" alt="Single flapping blade in MSC ADAMS" loading="lazy"><figcaption>Single flapping blade in ADAMS.</figcaption></figure>
+      <figure><img src="../assets/img/rotor/rotor_markers.jpg" alt="Rotor swash plate assembly with markers in ADAMS" loading="lazy"><figcaption>Full rotor and swash plate assembly in ADAMS, with its joints and markers.</figcaption></figure>
+    </div>
+  </section>
+
+  <!-- ===== RESULTS ===== -->
+  <section class="sec">
+    <div class="strip"><h2>Results</h2></div>
+    <ul>
+      <li>Flap angle and flap velocity matched between ADAMS and MATLAB for all three load cases, with a <b>max error of 0.001 rad</b>.</li>
+      <li>The steady-state coning angle matched the analytical prediction for both constant and varying AoA.</li>
+      <li>Under harmonic AoA, the FFTs of both solutions showed the same response: about <b>0.021 rad at about 6 rad/s</b>.</li>
+    </ul>
+    <div class="two">
+      <figure><img src="../assets/img/rotor/cmp_a.png" alt="Flap angle in MATLAB for the rotor swash plate assembly" loading="lazy"><figcaption>Flap angle, MATLAB.</figcaption></figure>
+      <figure><img src="../assets/img/rotor/cmp_b.png" alt="Flap angle in MSC ADAMS for the rotor swash plate assembly" loading="lazy"><figcaption>Flap angle, ADAMS.</figcaption></figure>
+      <figure><img src="../assets/img/rotor/fft_matlab.png" alt="FFT of analytical flap solution" loading="lazy"><figcaption>FFT of the analytical solution.</figcaption></figure>
+      <figure><img src="../assets/img/rotor/fft_adams.png" alt="FFT of ADAMS flap solution" loading="lazy"><figcaption>FFT of the ADAMS solution.</figcaption></figure>
+    </div>
+    <p>The model is validated for collective pitch and ready to extend to cyclic pitch control, forward flight, flexible blades, and control design.</p>
+  </section>
+
+  <a class="back" href="../index.html#projects"><svg viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></svg> Back to projects</a>
+</main>
+
+<footer>
+  <div class="wrap foot-in" style="max-width:1080px">
+    <p><span id="yr"></span> Mugdha Meda - Portfolio</p>
+    <div class="foot-links">
+      <a href="mailto:mmeda@andrew.cmu.edu">Email</a>
+      <a href="https://linkedin.com/in/mugdha-meda" target="_blank" rel="noopener">LinkedIn</a>
+      <a href="../assets/Mugdha_Meda_Resume.pdf" target="_blank" rel="noopener">Resume</a>
+    </div>
+  </div>
+</footer>
+<script>document.getElementById('yr').textContent = new Date().getFullYear();</script>
+</body>
+</html>
