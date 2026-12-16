@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<!--
+  PROJECT PAGE: Small Volumetric Display (personal build)
+  Linked from the volumetric card on index.html (the whole card is clickable).
+  Same template as spinning-drum-docking.html.
+  Interactive plot: assets/interactive/volumetric-cube.html (Plotly, loaded from CDN) in an iframe;
+  phones get the static assets/img/volumetric/cube_plot.png instead.
+  STYLE RULE: no em-dashes, plain first-person copy.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Small Volumetric Display - Mugdha Meda</title>
+<meta name="description" content="A persistence-of-vision volumetric display: a 16x9 LED board spinning at 1200 rpm draws a static 3D cube in mid-air.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#ffffff; --ink:#161616; --muted:#565656; --faint:#8a8a8a;
+    --line:#e6e6e6; --line-2:#f0f0f0; --strip:#111111; --strip-ink:#ffffff;
+    --radius:12px; --maxw:860px;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;line-height:1.65;-webkit-font-smoothing:antialiased}
+  a{color:inherit;text-decoration:none}
+  .wrap{max-width:var(--maxw);margin:0 auto;padding-inline:22px}
+
+  /* nav (same look as the main site; tabs link back to index.html) */
+  nav{position:sticky;top:0;z-index:50;background:#fff;border-bottom:1px solid var(--line)}
+  .nav-in{display:flex;align-items:center;justify-content:space-between;height:62px;gap:16px;max-width:1080px;margin:0 auto;padding-inline:22px}
+  .brand{font-weight:700;letter-spacing:-.01em;font-size:16px}
+  .tabs{display:flex;gap:4px;align-items:center}
+  .tab-btn{font-size:14px;font-weight:500;color:var(--muted);padding:8px 14px;border-radius:8px;transition:.15s}
+  .tab-btn:hover{color:var(--ink);background:var(--line-2)}
+  .tab-btn.active{color:#fff;background:var(--strip)}
+  @media(max-width:560px){
+    .nav-in{height:auto;flex-direction:column;align-items:flex-start;padding-block:12px;gap:10px}
+    .tabs{width:100%} .tab-btn{flex:1;text-align:center;padding:8px 6px}
+  }
+
+  /* header */
+  .back{display:inline-flex;align-items:center;gap:6px;font-size:13.5px;color:var(--muted);margin:28px 0 18px}
+  .back:hover{color:var(--ink)}
+  .back svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:1.8}
+  h1{font-size:clamp(1.7rem,4.4vw,2.5rem);font-weight:800;letter-spacing:-.02em;line-height:1.12;margin:0 0 10px}
+  .meta{font-size:13.5px;color:var(--faint);margin-bottom:20px}
+  .meta .sep{opacity:.5;padding:0 6px}
+  .lead{font-size:1.06rem;color:var(--muted);margin:0 0 20px}
+  .lead b{color:var(--ink);font-weight:600}
+  .btn-row{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 8px}
+  .btn{display:inline-flex;align-items:center;gap:8px;font-size:13.5px;font-weight:600;padding:9px 15px;border-radius:9px;border:1px solid var(--line);background:#fff;transition:.15s}
+  .btn:hover{border-color:var(--ink)}
+  .btn.solid{background:var(--strip);color:#fff;border-color:var(--strip)}
+  .btn svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:1.8}
+
+  /* stat tiles */
+  .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin:26px 0 6px}
+  .stat{border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+  .stat b{display:block;font-size:1.5rem;font-weight:800;letter-spacing:-.02em}
+  .stat span{font-size:12.5px;color:var(--muted)}
+
+  /* sections */
+  .strip{background:var(--strip);color:var(--strip-ink);border-radius:10px;padding:13px 20px;margin:44px 0 18px}
+  .strip h2{margin:0;font-size:1.12rem;font-weight:700;letter-spacing:-.01em}
+  .sec p,.sec li{color:var(--muted);font-size:15.5px}
+  .sec p b,.sec li b{color:var(--ink);font-weight:600}
+  .sec h3{font-size:1.02rem;margin:26px 0 6px}
+  .sec ul{padding-left:20px}
+  .sec li{margin-bottom:6px}
+  .eq{font-family:"Cambria Math","STIX Two Math","Times New Roman",serif;font-size:1.06rem;color:var(--ink);background:#fafafa;border:1px solid var(--line-2);border-radius:8px;padding:10px 14px;margin:12px 0;overflow-x:auto;white-space:nowrap}
+  .eq i,.m{font-family:"Cambria Math","STIX Two Math","Times New Roman",serif;font-style:italic}
+
+  /* figures + videos */
+  figure{margin:20px 0 24px}
+  figure img,figure video{width:100%;display:block;border-radius:10px;border:1px solid var(--line);background:#fff}
+  figure video{background:#0b0b0b}
+  figcaption{font-size:13px;color:var(--faint);margin-top:8px;line-height:1.5}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}
+  .three{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;align-items:start}
+  .four{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;align-items:start}
+  @media(max-width:900px){.four{grid-template-columns:1fr 1fr}}
+  .two figure,.three figure,.four figure{margin:0}
+  .narrow{max-width:520px;margin-inline:auto}
+  .narrower{max-width:340px;margin-inline:auto}
+  @media(max-width:700px){.two,.three{grid-template-columns:1fr}}
+
+  /* interactive plot embed: live on wide screens, static image on phones */
+  .embed{border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#fff}
+  .embed iframe{width:100%;height:560px;border:0;display:block}
+  .embed-static{display:none}
+  @media(max-width:700px){.embed iframe{display:none}.embed-static{display:block}}
+  .two.wide-left{grid-template-columns:1.6fr 1fr}
+  @media(max-width:700px){.two.wide-left{grid-template-columns:1fr}}
+
+  footer{border-top:1px solid var(--line);padding-block:34px 46px;margin-top:64px}
+  .foot-in{display:flex;flex-wrap:wrap;gap:18px;justify-content:space-between;align-items:center}
+  footer p{margin:0;color:var(--faint);font-size:13px}
+  .foot-links{display:flex;gap:18px}
+  .foot-links a{color:var(--muted);font-size:13px}
+  .foot-links a:hover{color:var(--ink)}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-in">
+    <a href="../index.html#home" class="brand">Mugdha Meda</a>
+    <div class="tabs">
+      <a class="tab-btn" href="../index.html#home">Home</a>
+      <a class="tab-btn active" href="../index.html#projects">Projects</a>
+      <a class="tab-btn" href="../index.html#resume">Resume</a>
+      <a class="tab-btn" href="../index.html#about">About</a>
+    </div>
+  </div>
+</nav>
+
+<main class="wrap">
+
+  <a class="back" href="../index.html#projects"><svg viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></svg> Back to projects</a>
+
+  <h1>Small Volumetric Display</h1>
+  <div class="meta">Personal build <span class="sep">·</span> Firmware and geometry <span class="sep">·</span> 2026</div>
+
+  <p class="lead">Can you see the 3D cube? A 16×9 LED board spins at about <b>1200 rpm</b>, and by lighting the right LEDs at the right angle, persistence of vision turns it into a tilted wireframe cube that hangs still in mid-air and looks right from every side. The two hard parts were getting power onto a board that spins without a battery spinning with it, and getting each slice of the cube onto the LEDs in the <b>~1 ms</b> each angle gets.</p>
+
+  <div class="btn-row">
+    <a class="btn solid" href="#cube"><svg viewBox="0 0 24 24"><path d="M12 2 3 7v10l9 5 9-5V7z M3 7l9 5 9-5 M12 12v10"/></svg> Interactive cube</a>
+  </div>
+
+  <div class="stats">
+    <div class="stat"><b>16×9</b><span>LEDs on the spinning board</span></div>
+    <div class="stat"><b>48</b><span>slices per turn, one every 7.5°</span></div>
+    <div class="stat"><b>~1200 rpm</b><span>with ~1 ms to draw each slice</span></div>
+    <div class="stat"><b>0.45 ms</b><span>per slice update, down from 3.3 ms</span></div>
+  </div>
+
+  <div class="three" style="margin-top:22px">
+    <figure><video autoplay muted loop playsinline preload="metadata" controls><source src="../assets/video/voldisp1.mp4" type="video/mp4"></video><figcaption>The cube, spinning.</figcaption></figure>
+    <figure><video autoplay muted loop playsinline preload="metadata" controls><source src="../assets/video/voldisp2.mp4" type="video/mp4"></video><figcaption>Another view of the display running.</figcaption></figure>
+    <figure><video autoplay muted loop playsinline preload="metadata" controls><source src="../assets/video/cube_test.mp4" type="video/mp4"></video><figcaption>Bench test: wireless power and the LED board.</figcaption></figure>
+  </div>
+
+  <!-- ===== HARDWARE ===== -->
+  <section class="sec">
+    <div class="strip"><h2>How it's built</h2></div>
+    <p>The build is split into a <b>stationary base</b> and a <b>spinning top</b>, and nothing is wired between them.</p>
+    <ul>
+      <li><b>Power across the gap.</b> A 3S LiPo in the base drives a wireless charging TX coil. The RX coil on the spinning top sits less than 1 cm above it and puts out 5 V, the same trick cheap wireless phone chargers use. No slip rings, and no battery spinning with the board.</li>
+      <li><b>Display.</b> An Adafruit 16×9 Charlieplexed LED matrix on an IS31FL3731 driver, which can PWM every LED over I²C.</li>
+      <li><b>Brain.</b> A Seeed XIAO nRF52840 Plus (after the Raspberry Pi Pico I started with got burnt), which drives the LED driver and the motor driver.</li>
+      <li><b>Knowing where it is.</b> A Hall effect sensor on the top passes over a stack of magnets on the base once per turn. That pulse marks the zero angle, so the image cannot drift, and the time between pulses gives the speed.</li>
+      <li><b>Spin.</b> A small brushed DC motor, held at speed by the XIAO using the Hall timing.</li>
+    </ul>
+    <div class="eq" style="font-family:Inter,system-ui,sans-serif;font-size:14px;white-space:normal">Battery → TX coil <span style="color:var(--faint)">(&lt;1 cm air gap)</span> RX coil → XIAO → LED driver + motor driver &nbsp;&nbsp;·&nbsp;&nbsp; Hall sensor → XIAO</div>
+  </section>
+
+  <!-- ===== GEOMETRY ===== -->
+  <section class="sec" id="cube" style="scroll-margin-top:78px">
+    <div class="strip"><h2>Turning a cube into slices</h2></div>
+    <p>The spinning board sweeps out a cylinder, so the job is to work out what the board should show at each angle so that, together, the slices draw the cube.</p>
+    <div class="two wide-left">
+      <ol style="padding-left:20px;margin-top:0">
+        <li><b>Describe the cube.</b> 8 corners and 12 edges in 3D, tilted by 20° and 30° so it doesn't just look like a flat square from the side.</li>
+        <li><b>Split a turn into 48 angles</b>, one every 7.5°.</li>
+        <li><b>Check every LED at every angle.</b> At each angle I work out where each of the 144 LEDs actually is in space, and switch it on if it's close enough to a cube edge. That gives 48 small on/off pictures.</li>
+        <li><b>Store and play back.</b> The 48 slices go into a table in the firmware. The Hall pulse says when each turn starts and how long it takes, so the board shows the right slice at the right angle.</li>
+        <li><b>Check before flashing.</b> A Python script reads the table back and rebuilds the 3D shape on my laptop, so mistakes show up before they hit hardware.</li>
+      </ol>
+      <figure style="margin:0" class="narrower"><video autoplay muted loop playsinline preload="metadata" controls><source src="../assets/video/vol_slices.mp4" type="video/mp4"></video><figcaption>The 48 slices the board plays in one turn.</figcaption></figure>
+    </div>
+    <p>Drag to rotate: on the left is the ideal tilted wireframe, and on the right are the LEDs that can actually be lit to draw it.</p>
+    <div class="embed">
+      <iframe src="../assets/interactive/volumetric-cube.html" title="Interactive 3D plot of the ideal cube and the LEDs lit to draw it" loading="lazy"></iframe>
+      <img class="embed-static" src="../assets/img/volumetric/cube_plot.png" alt="Ideal wireframe cube next to the LEDs that can be lit to draw it" loading="lazy">
+    </div>
+
+    <h3>Why a cube</h3>
+    <p>It's simple (8 corners, 12 straight edges) and everyone knows what one looks like, so it's easy to tell if it's right. Tilted, it looks different from every side, which proves the image is really 3D and holding still. It's also the hardest test for this display: the board only reaches 4 LEDs out from the center each way, so slanted straight edges come out blocky. A sphere or a ring would look smoother, but if the cube works, the whole system works.</p>
+  </section>
+
+  <!-- ===== PROBLEMS ===== -->
+  <section class="sec">
+    <div class="strip"><h2>What went wrong, and the fixes</h2></div>
+    <ul>
+      <li><b>The LED board was too slow.</b> Rewriting the brightness of all 144 LEDs took ~3.3 ms, but each angle only gets ~1 ms at 1200 rpm. I now set every brightness once at startup and per angle only send which LEDs are on or off: 18 bytes, ~0.45 ms.</li>
+      <li><b>The display never started.</b> The first Hall pulse after power-on looked like one very long turn, and the code then rejected every real turn after it. Now it ignores the first pulse and re-learns the speed if several turns in a row disagree.</li>
+      <li><b>The board rebooted when the motor started.</b> Full power at startup pulled too much current through the wireless coils and reset the XIAO. A 1.5 s soft ramp fixed it.</li>
+      <li><b>No USB while spinning.</b> So the display shows its own measured rpm as digits on the spinning board.</li>
+      <li><b>The cube looked gappy.</b> My first approach traced along each edge and missed LEDs. Checking every LED against the cube instead gave lines with no gaps and even brightness.</li>
+      <li><b>Getting the orientation right.</b> Test patterns (an L, the digits 1234, three spinning bars) checked that the image wasn't mirrored or upside down, and held still, before I moved on to the cube.</li>
+    </ul>
+  </section>
+
+  <a class="back" href="../index.html#projects"><svg viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></svg> Back to projects</a>
+</main>
+
+<footer>
+  <div class="wrap foot-in" style="max-width:1080px">
+    <p><span id="yr"></span> Mugdha Meda - Portfolio</p>
+    <div class="foot-links">
+      <a href="mailto:mmeda@andrew.cmu.edu">Email</a>
+      <a href="https://linkedin.com/in/mugdha-meda" target="_blank" rel="noopener">LinkedIn</a>
+      <a href="../assets/Mugdha_Meda_Resume.pdf" target="_blank" rel="noopener">Resume</a>
+    </div>
+  </div>
+</footer>
+<script>document.getElementById('yr').textContent = new Date().getFullYear();</script>
+</body>
+</html>
