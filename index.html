@@ -13,6 +13,7 @@
    [EDIT: EXPERIENCE]  Work-history timeline (on the About tab)
    [EDIT: EDUCATION]   Education timeline (on the About tab)
    [EDIT: AWARDS]      Honors & Awards list (About tab, after Education)
+   [EDIT: ART]         Art tab gallery (images in assets/art/)
    [EDIT: FOOTER]      Footer links
    [EDIT: LINKS]       LinkedIn / email / resume links (also repeated in footer)
 
@@ -241,6 +242,24 @@
   .awards li::before{content:"";position:absolute;left:3px;top:9px;width:7px;height:7px;border-radius:2px;background:var(--strip)}
   .awards b{color:var(--ink);font-weight:600}
 
+  /* ---------- art tab: masonry gallery + lightbox ---------- */
+  .art-grid{columns:3 280px;column-gap:18px;margin-top:4px}
+  /* JS re-lays the gallery into left-to-right columns (so reading order runs across rows) */
+  .art-grid.js{columns:auto;display:flex;gap:18px;align-items:flex-start}
+  .art-col{flex:1;min-width:0}
+  .art-item{break-inside:avoid;margin:0 0 18px;border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;background:#fff;box-shadow:var(--shadow)}
+  .art-item img{width:100%;height:auto;display:block;cursor:zoom-in}
+  .art-item .carousel{background:#fff;border-bottom:none}
+  .art-item .slides{align-items:center}
+  .art-item .slide{background:#fff}
+  .art-item .slide img{aspect-ratio:auto;object-fit:contain}
+  .art-item .dot{background:rgba(0,0,0,.25)}
+  .art-item .dot.active{background:#111}
+  .art-note{font-size:12px;color:var(--faint);padding:8px 12px;border-top:1px solid var(--line-2)}
+  .lightbox{position:fixed;inset:0;z-index:100;background:rgba(0,0,0,.88);display:none;align-items:center;justify-content:center;padding:24px;cursor:zoom-out}
+  .lightbox.open{display:flex}
+  .lightbox img{max-width:100%;max-height:100%;border-radius:6px;box-shadow:0 10px 40px rgba(0,0,0,.5)}
+
   /* ---------- resume tab embed ---------- */
   .resume-embed{margin-top:18px;border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;height:min(84vh,1100px);background:#fafafa}
   .resume-embed object,.resume-embed iframe{width:100%;height:100%;border:0;display:block}
@@ -267,6 +286,7 @@
       <button class="tab-btn" data-tab="projects">Projects</button>
       <button class="tab-btn" data-tab="resume">Resume</button>
       <button class="tab-btn" data-tab="about">About</button>
+      <button class="tab-btn" data-tab="art">Art</button>
     </div>
   </div>
 </nav>
@@ -837,6 +857,108 @@
     </div>
   </section>
 
+
+  <!-- ==================== [EDIT: ART] ====================
+       Art tab. Images live in assets/art/ (sets in assets/art/carousels/N/).
+       To add a drawing: copy one <div class="art-item"> line and change the file name.
+       Sets: most finished first, rough sketch last. Clicking any image opens it full screen. -->
+  <section class="panel" id="art">
+    <div class="wrap panel-top">
+      <div class="strip">
+        <h2>Art</h2>
+        <p>Pencil, ink, and watercolor, mostly people. Click any piece to see it bigger.</p>
+      </div>
+      <div class="art-grid">
+        <div class="art-item">
+          <div class="carousel" data-carousel>
+            <div class="slides">
+              <div class="slide"><img src="assets/art/carousels/4/18030723547802011.jpg" alt="Drawing by Mugdha Meda" loading="lazy"></div>
+              <div class="slide"><img src="assets/art/carousels/4/18072562147451175.jpg" alt="Drawing by Mugdha Meda" loading="lazy"></div>
+              <div class="slide"><img src="assets/art/carousels/4/18051918871534396.jpg" alt="Drawing by Mugdha Meda" loading="lazy"></div>
+            </div>
+            <button class="cbtn prev" aria-label="Previous">&#8249;</button>
+            <button class="cbtn next" aria-label="Next">&#8250;</button>
+            <div class="dots"></div>
+          </div>
+          <div class="art-note">Swipe for close-ups</div>
+        </div>
+        <div class="art-item">
+          <div class="carousel" data-carousel>
+            <div class="slides">
+              <div class="slide"><img src="assets/art/carousels/1/18115975666386418.jpg" alt="Drawing by Mugdha Meda" loading="lazy"></div>
+              <div class="slide"><img src="assets/art/carousels/1/18151104016322793.jpg" alt="Drawing by Mugdha Meda" loading="lazy"></div>
+            </div>
+            <button class="cbtn prev" aria-label="Previous">&#8249;</button>
+            <button class="cbtn next" aria-label="Next">&#8250;</button>
+            <div class="dots"></div>
+          </div>
+          <div class="art-note">Swipe for the sketch underneath</div>
+        </div>
+        <div class="art-item"><img src="assets/art/17845544193378936.jpg" alt="Drawing by Mugdha Meda" loading="lazy"></div>
+        <div class="art-item">
+          <div class="carousel" data-carousel>
+            <div class="slides">
+              <div class="slide"><img src="assets/art/carousels/3/17920015859315150.jpg" alt="Drawing by Mugdha Meda" loading="lazy"></div>
+              <div class="slide"><img src="assets/art/carousels/3/17928258110475787.jpg" alt="Drawing by Mugdha Meda" loading="lazy"></div>
+              <div class="slide"><img src="assets/art/carousels/3/17932784366224467.jpg" alt="Drawing by Mugdha Meda" loading="lazy"></div>
+            </div>
+            <button class="cbtn prev" aria-label="Previous">&#8249;</button>
+            <button class="cbtn next" aria-label="Next">&#8250;</button>
+            <div class="dots"></div>
+          </div>
+          <div class="art-note">Swipe for the sketch underneath</div>
+        </div>
+        <div class="art-item"><img src="assets/art/18051586435317328.jpg" alt="Drawing by Mugdha Meda" loading="lazy"></div>
+        <div class="art-item">
+          <div class="carousel" data-carousel>
+            <div class="slides">
+              <div class="slide"><img src="assets/art/carousels/2/17950328483528630.jpg" alt="Drawing by Mugdha Meda" loading="lazy"></div>
+              <div class="slide"><img src="assets/art/carousels/2/17956695056431767.jpg" alt="Drawing by Mugdha Meda" loading="lazy"></div>
+            </div>
+            <button class="cbtn prev" aria-label="Previous">&#8249;</button>
+            <button class="cbtn next" aria-label="Next">&#8250;</button>
+            <div class="dots"></div>
+          </div>
+          <div class="art-note">Swipe for the sketch underneath</div>
+        </div>
+        <div class="art-item"><img src="assets/art/18123691234521643.jpg" alt="Drawing by Mugdha Meda" loading="lazy"></div>
+        <div class="art-item">
+          <div class="carousel" data-carousel>
+            <div class="slides">
+              <div class="slide"><img src="assets/art/carousels/5/17901711689453859.jpg" alt="Drawing by Mugdha Meda" loading="lazy"></div>
+              <div class="slide"><img src="assets/art/carousels/5/17946219115728775.jpg" alt="Drawing by Mugdha Meda" loading="lazy"></div>
+            </div>
+            <button class="cbtn prev" aria-label="Previous">&#8249;</button>
+            <button class="cbtn next" aria-label="Next">&#8250;</button>
+            <div class="dots"></div>
+          </div>
+          <div class="art-note">Swipe for the sketch underneath</div>
+        </div>
+        <div class="art-item"><img src="assets/art/17913608326997555.jpg" alt="Drawing by Mugdha Meda" loading="lazy"></div>
+        <div class="art-item"><img src="assets/art/17880655610639005.jpg" alt="Drawing by Mugdha Meda" loading="lazy"></div>
+        <div class="art-item"><img src="assets/art/17853933033284648.jpg" alt="Drawing by Mugdha Meda" loading="lazy"></div>
+        <div class="art-item"><img src="assets/art/17920516447945768.jpg" alt="Drawing by Mugdha Meda" loading="lazy"></div>
+        <div class="art-item"><img src="assets/art/18045557977822434.jpg" alt="Drawing by Mugdha Meda" loading="lazy"></div>
+        <div class="art-item"><img src="assets/art/17933161117732763.jpg" alt="Drawing by Mugdha Meda" loading="lazy"></div>
+        <div class="art-item"><img src="assets/art/17957197354884492.jpg" alt="Drawing by Mugdha Meda" loading="lazy"></div>
+        <div class="art-item"><img src="assets/art/17897735711240408.jpg" alt="Drawing by Mugdha Meda" loading="lazy"></div>
+        <div class="art-item"><img src="assets/art/18097087295538568.jpg" alt="Drawing by Mugdha Meda" loading="lazy"></div>
+        <div class="art-item"><img src="assets/art/18033325090700304.jpg" alt="Drawing by Mugdha Meda" loading="lazy"></div>
+        <div class="art-item"><img src="assets/art/17868573707605004.jpg" alt="Drawing by Mugdha Meda" loading="lazy"></div>
+        <div class="art-item"><img src="assets/art/17896705229566281.jpg" alt="Drawing by Mugdha Meda" loading="lazy"></div>
+        <div class="art-item"><img src="assets/art/17888469542367801.jpg" alt="Drawing by Mugdha Meda" loading="lazy"></div>
+        <div class="art-item"><img src="assets/art/17944459120587613.jpg" alt="Drawing by Mugdha Meda" loading="lazy"></div>
+        <div class="art-item"><img src="assets/art/17899069469216231.jpg" alt="Drawing by Mugdha Meda" loading="lazy"></div>
+        <div class="art-item"><img src="assets/art/18008683327429102.jpg" alt="Drawing by Mugdha Meda" loading="lazy"></div>
+        <div class="art-item"><img src="assets/art/17983256548544100.jpg" alt="Drawing by Mugdha Meda" loading="lazy"></div>
+        <div class="art-item"><img src="assets/art/17985124252405578.jpg" alt="Drawing by Mugdha Meda" loading="lazy"></div>
+        <div class="art-item"><img src="assets/art/17868603434833816.jpg" alt="Drawing by Mugdha Meda" loading="lazy"></div>
+        <div class="art-item"><img src="assets/art/17862415451755338.jpg" alt="Drawing by Mugdha Meda" loading="lazy"></div>
+      </div>
+    </div>
+  </section>
+
+  <div class="lightbox" id="lightbox" aria-hidden="true"><img alt=""></div>
 </main>
 
 <!-- [EDIT: FOOTER] -->
@@ -862,8 +984,8 @@
   (function(){
     var panels = document.querySelectorAll('.panel');
     var btns   = document.querySelectorAll('[data-tab]');
-    var valid    = {home:1, projects:1, resume:1, about:1};
-    var panelFor = {home:'home', projects:'home', resume:'resume', about:'about'};
+    var valid    = {home:1, projects:1, resume:1, about:1, art:1};
+    var panelFor = {home:'home', projects:'home', resume:'resume', about:'about', art:'art'};
 
     function show(name){
       if(!valid[name]) name = 'home';
@@ -943,6 +1065,43 @@
       location.href = card.getAttribute('data-href');
     });
   });
+
+  // ---- art gallery: deal items into columns left to right, so the order reads across ----
+  (function(){
+    var grid = document.querySelector('.art-grid');
+    if(!grid) return;
+    var items = Array.prototype.slice.call(grid.querySelectorAll('.art-item'));
+    var current = 0;
+    function layout(){
+      var w = grid.clientWidth || window.innerWidth;
+      var n = w > 860 ? 3 : (w > 520 ? 2 : 1);
+      if(n === current) return;
+      current = n;
+      grid.classList.add('js');
+      grid.innerHTML = '';
+      var cols = [];
+      for(var i = 0; i < n; i++){ var c = document.createElement('div'); c.className = 'art-col'; grid.appendChild(c); cols.push(c); }
+      items.forEach(function(it, i){ cols[i % n].appendChild(it); });
+    }
+    layout();
+    window.addEventListener('resize', layout);
+    window.addEventListener('hashchange', function(){ requestAnimationFrame(layout); });
+  })();
+
+  // ---- art lightbox: click a drawing to view it full screen; click or Esc to close ----
+  (function(){
+    var lb = document.getElementById('lightbox');
+    if(!lb) return;
+    var big = lb.querySelector('img');
+    document.querySelectorAll('.art-item img').forEach(function(im){
+      im.addEventListener('click', function(){
+        big.src = im.src; lb.classList.add('open'); lb.setAttribute('aria-hidden','false');
+      });
+    });
+    function close(){ lb.classList.remove('open'); lb.setAttribute('aria-hidden','true'); big.removeAttribute('src'); }
+    lb.addEventListener('click', close);
+    document.addEventListener('keydown', function(e){ if(e.key === 'Escape') close(); });
+  })();
 
   document.getElementById('yr').textContent = new Date().getFullYear();
 </script>
