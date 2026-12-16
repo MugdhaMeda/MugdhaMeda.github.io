@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<!--
+  PROJECT PAGE: Autonomous Drone Docking into a Spinning Drum (single ToF beam)
+  Linked from the docking card on index.html (the whole card is clickable).
+  - Asset paths start with ../ because this page lives in /projects/.
+  - Figures are in assets/img/docking/ (pulled from the final report).
+  - To add a section: copy a <section class="sec"> block. To add a figure: copy a <figure> block.
+  - STYLE RULE (same as the main site): no em-dashes, plain first-person copy.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Spinning Drum Docking - Mugdha Meda</title>
+<meta name="description" content="Autonomous docking of a Crazyflie nano-quadcopter into a spinning slotted drum using a single time-of-flight beam and optical flow.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#ffffff; --ink:#161616; --muted:#565656; --faint:#8a8a8a;
+    --line:#e6e6e6; --line-2:#f0f0f0; --strip:#111111; --strip-ink:#ffffff;
+    --radius:12px; --maxw:860px;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;line-height:1.65;-webkit-font-smoothing:antialiased}
+  a{color:inherit;text-decoration:none}
+  .wrap{max-width:var(--maxw);margin:0 auto;padding-inline:22px}
+
+  /* nav (same look as the main site; tabs link back to index.html) */
+  nav{position:sticky;top:0;z-index:50;background:#fff;border-bottom:1px solid var(--line)}
+  .nav-in{display:flex;align-items:center;justify-content:space-between;height:62px;gap:16px;max-width:1080px;margin:0 auto;padding-inline:22px}
+  .brand{font-weight:700;letter-spacing:-.01em;font-size:16px}
+  .tabs{display:flex;gap:4px;align-items:center}
+  .tab-btn{font-size:14px;font-weight:500;color:var(--muted);padding:8px 14px;border-radius:8px;transition:.15s}
+  .tab-btn:hover{color:var(--ink);background:var(--line-2)}
+  .tab-btn.active{color:#fff;background:var(--strip)}
+  @media(max-width:560px){
+    .nav-in{height:auto;flex-direction:column;align-items:flex-start;padding-block:12px;gap:10px}
+    .tabs{width:100%} .tab-btn{flex:1;text-align:center;padding:8px 6px}
+  }
+
+  /* header */
+  .back{display:inline-flex;align-items:center;gap:6px;font-size:13.5px;color:var(--muted);margin:28px 0 18px}
+  .back:hover{color:var(--ink)}
+  .back svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:1.8}
+  h1{font-size:clamp(1.7rem,4.4vw,2.5rem);font-weight:800;letter-spacing:-.02em;line-height:1.12;margin:0 0 10px}
+  .meta{font-size:13.5px;color:var(--faint);margin-bottom:20px}
+  .meta .sep{opacity:.5;padding:0 6px}
+  .lead{font-size:1.06rem;color:var(--muted);margin:0 0 20px}
+  .lead b{color:var(--ink);font-weight:600}
+  .btn-row{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 8px}
+  .btn{display:inline-flex;align-items:center;gap:8px;font-size:13.5px;font-weight:600;padding:9px 15px;border-radius:9px;border:1px solid var(--line);background:#fff;transition:.15s}
+  .btn:hover{border-color:var(--ink)}
+  .btn.solid{background:var(--strip);color:#fff;border-color:var(--strip)}
+  .btn svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:1.8}
+
+  /* stat tiles */
+  .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin:26px 0 6px}
+  .stat{border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+  .stat b{display:block;font-size:1.5rem;font-weight:800;letter-spacing:-.02em}
+  .stat span{font-size:12.5px;color:var(--muted)}
+
+  /* sections */
+  .strip{background:var(--strip);color:var(--strip-ink);border-radius:10px;padding:13px 20px;margin:44px 0 18px}
+  .strip h2{margin:0;font-size:1.12rem;font-weight:700;letter-spacing:-.01em}
+  .sec p,.sec li{color:var(--muted);font-size:15.5px}
+  .sec p b,.sec li b{color:var(--ink);font-weight:600}
+  .sec h3{font-size:1.02rem;margin:26px 0 6px}
+  .sec ul{padding-left:20px}
+  .sec li{margin-bottom:6px}
+  .eq{font-family:"Cambria Math","STIX Two Math","Times New Roman",serif;font-size:1.06rem;color:var(--ink);background:#fafafa;border:1px solid var(--line-2);border-radius:8px;padding:10px 14px;margin:12px 0;overflow-x:auto;white-space:nowrap}
+  .eq i,.m{font-family:"Cambria Math","STIX Two Math","Times New Roman",serif;font-style:italic}
+
+  /* figures + videos */
+  figure{margin:20px 0 24px}
+  figure img,figure video{width:100%;display:block;border-radius:10px;border:1px solid var(--line);background:#fff}
+  figure video{background:#0b0b0b}
+  figcaption{font-size:13px;color:var(--faint);margin-top:8px;line-height:1.5}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}
+  .three{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;align-items:start}
+  .two figure,.three figure{margin:0}
+  .narrow{max-width:520px;margin-inline:auto}
+  .narrower{max-width:340px;margin-inline:auto}
+  @media(max-width:700px){.two,.three{grid-template-columns:1fr}}
+
+  footer{border-top:1px solid var(--line);padding-block:34px 46px;margin-top:64px}
+  .foot-in{display:flex;flex-wrap:wrap;gap:18px;justify-content:space-between;align-items:center}
+  footer p{margin:0;color:var(--faint);font-size:13px}
+  .foot-links{display:flex;gap:18px}
+  .foot-links a{color:var(--muted);font-size:13px}
+  .foot-links a:hover{color:var(--ink)}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-in">
+    <a href="../index.html#home" class="brand">Mugdha Meda</a>
+    <div class="tabs">
+      <a class="tab-btn" href="../index.html#home">Home</a>
+      <a class="tab-btn active" href="../index.html#projects">Projects</a>
+      <a class="tab-btn" href="../index.html#resume">Resume</a>
+      <a class="tab-btn" href="../index.html#about">About</a>
+    </div>
+  </div>
+</nav>
+
+<main class="wrap">
+
+  <a class="back" href="../index.html#projects"><svg viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></svg> Back to projects</a>
+
+  <h1>Autonomous Drone Docking into a Spinning Drum with a Single ToF Beam</h1>
+  <div class="meta">Estimator, control <span class="sep">·</span> Limited sensing <span class="sep">·</span> 2026</div>
+
+  <!-- [EDIT: SUMMARY] the full card paragraph, kept here -->
+  <p class="lead">A Crazyflie nano-quadcopter has to find, track, and fly through one of three windows in a drum spinning at up to 7.5 rpm, with no camera and no global position. All it has is one forward ToF beam (a wide, noisy 27° cone) and optical flow that drifts. The trick is to use the one thing we know in advance, the drum radius. I built a custom 2D sim and a drift-free body-frame estimator: a Gauss-Newton fit on wall points pins the drum center to a <b>median of 6 cm</b>, and slot-edge timing gives the spin rate to about <b>1% error</b>. A causal state machine, built from characterizing the ToF cone against OptiTrack, pulls clean wall points and window edges out of the raw range. A feedforward + PID swoop then co-rotates with the drum and goes in: <b>about 90% enter on the first try</b>, and the rest retry on their own and make it on the second.</p>
+
+  <div class="btn-row">
+    <a class="btn solid" href="../assets/reports/docking-spinning-final-report.pdf" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M14 3v5h5M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/></svg> Final report</a>
+    <a class="btn" href="../assets/reports/ACSI_Final_Presentation.pdf" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M14 3v5h5M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/></svg> Presentation</a>
+    <a class="btn" href="#demo"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg> Demo video</a>
+  </div>
+
+  <div class="stats">
+    <div class="stat"><b>6.0 cm</b><span>median drum-center error (about 12% of the radius)</span></div>
+    <div class="stat"><b>1.2%</b><span>median spin-rate error, 22 of 26 flights within 3%</span></div>
+    <div class="stat"><b>~90%</b><span>enter on the first swoop, the rest on one retry</span></div>
+    <div class="stat"><b>0</b><span>mocap in the loop (OptiTrack is only the answer key)</span></div>
+  </div>
+
+  <div class="three" style="margin-top:22px">
+    <figure><video autoplay muted loop playsinline preload="metadata" controls><source src="../assets/video/hover_enter.mp4" type="video/mp4"></video><figcaption>Hover, estimate, and enter.</figcaption></figure>
+    <figure><video autoplay muted loop playsinline preload="metadata" controls><source src="../assets/video/FullPipeline_SingleSwoopx2.75.mp4" type="video/mp4"></video><figcaption>Full pipeline, single swoop (2.75x).</figcaption></figure>
+    <figure><video autoplay muted loop playsinline preload="metadata" controls><source src="../assets/video/FullPipeline_Robust_Swoop_Croppedx2.75.mp4" type="video/mp4"></video><figcaption>Full pipeline with the retry logic (2.75x).</figcaption></figure>
+  </div>
+
+  <!-- ===== THE PROBLEM ===== -->
+  <section class="sec">
+    <div class="strip"><h2>The problem</h2></div>
+    <p>Flying into a moving opening shows up everywhere: spacecraft docking with a tumbling target, aerial refueling into a swinging drogue, inspection robots slipping through a hatch or a pipe mouth. The usual answer is rich sensing, like cameras with fiducials, lidar, or motion capture. We asked the opposite question: <b>how far can a tiny drone get with almost none of that?</b></p>
+    <p>The testbed is a vertical drum of radius <span class="m">R</span> ≈ 0.25 m with three windows spaced 120° apart, spinning at up to about 0.8 rad/s. A window sweeps past any fixed direction roughly every 2.7 s. The drone has to find the drum, figure out where its center is and how fast it is spinning, line up, and commit to a pass before the window moves away.</p>
+    <h3>What the drone actually has</h3>
+    <ul>
+      <li><b>One forward ToF sensor</b> (VL53L1x on the Multi-Ranger deck). It is not a pencil beam: it averages a ~27° cone into one number, saturates when nothing comes back, and only gets a clean return off the shiny curved wall near normal incidence.</li>
+      <li><b>Optical flow</b> (Flow deck) for velocity. Velocity is good, but integrated position drifts by a few cm/s with no bound.</li>
+      <li>No camera, no external localization in the loop, and no global frame I can trust for the length of a flight.</li>
+    </ul>
+  </section>
+
+  <!-- ===== KEY IDEA ===== -->
+  <section class="sec">
+    <div class="strip"><h2>The key idea</h2></div>
+    <p>Two decisions shape the whole pipeline.</p>
+    <p><b>1. Never estimate anything in a world frame.</b> Since the only position signal drifts, every estimate lives in the drone's body frame and is refreshed over short windows. Drift never gets the chance to build up inside an estimate before it is used.</p>
+    <p><b>2. Let the known radius stand in for missing sensing.</b> One range tells you how far the wall is, not which way it faces. But a wall point seen at range <span class="m">r</span> must sit exactly <span class="m">R</span> from the center, so a few wall points from slightly different look directions pin the center down. Knowing the center means knowing the wall normal, and facing the normal is what makes every other reading clean: the range is radial, the cone straddles a window symmetrically, and the wall-to-window timing is crisp. So the center estimate is the thing everything else hangs on.</p>
+    <figure class="narrow"><img src="../assets/img/docking/sim.png" alt="Top-down 2D simulation of the drone, ranger beam and slotted drum" loading="lazy"><figcaption>The top-down 2D sim. The drone holds a safe radius with its beam on the center; the estimator reports a center ĉ, and since R is known, the full wall circle (dashed).</figcaption></figure>
+  </section>
+
+  <!-- ===== RIG + SIM ===== -->
+  <section class="sec">
+    <div class="strip"><h2>Test rig and simulation</h2></div>
+    <div class="two">
+      <figure><img src="../assets/img/spinning_docking_labeled.jpeg" alt="Labeled photo of the spinning drum rig" loading="lazy"><figcaption>The rig: a slotted polyurethane sheet held circular by 3D-printed U-channels, riding on roller balls above a stationary motor base.</figcaption></figure>
+      <div>
+        <p>The drum had to spin steadily and, most importantly, <b>not precess</b>, since a wobbling drum moves the windows out of plane and breaks the geometry. A slotted polyurethane sheet slides into 3D-printed U-channel arcs that hold it round. That upper stage rides on steel roller-ball casters between acrylic plates, which take the load and stop it tilting. A Pololu gearmotor with an Arduino PI speed loop holds a near-constant rate. The drum is about 0.50 m across and each window is about 0.26 × 0.28 m.</p>
+        <p>Before flying anything, I built a <b>top-down 2D simulator</b> at 100 Hz to develop every algorithm. The ranger is modeled as a ray-circle intersection that decides whether the beam hits wall, goes through a window to the back wall, or passes clean through. To keep the controllers honest, the pose they see carries a fixed 2.5 cm bias, correlated noise, yaw noise, and 20% perturbations on spin rate and executed velocity. The controller only gets noisy pose and range and returns velocity and yaw-rate commands, the same interface as the real <code>cflib</code> link, so code moved from sim to hardware with very few changes.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== SENSOR ===== -->
+  <section class="sec">
+    <div class="strip"><h2>Understanding the ToF cone</h2></div>
+    <p>Before trusting the sensor, I needed to know exactly how its cone differs from an ideal beam. The method: compare the real front ToF against an ideal single-beam reading computed purely from OptiTrack (drone pose, drum pose, window-edge markers) through the same ranger model as the sim. The ideal is never fitted to the ToF, so any disagreement is a real sensor effect.</p>
+    <div class="two">
+      <figure><img src="../assets/img/docking/tof_calib.png" alt="Static ToF calibration plot" loading="lazy"><figcaption>Static calibration: about 3.7 mm mean error over 100 to 500 mm; a quadratic correction brings RMSE to 1.4 mm.</figcaption></figure>
+      <figure><img src="../assets/img/docking/tof_partial.png" alt="Partial-surface response sigmoid" loading="lazy"><figcaption>Partial coverage: as a block slides out of the cone, the reading climbs toward the background on a sigmoid, even though the block never moved.</figcaption></figure>
+    </div>
+    <p>That second plot is the important one. <b>A rise in range usually does not mean the drone moved away; it means a window is entering the cone.</b> And the wide cone clings to a solid wall edge next to an open window, reporting the short distance even when a pencil beam would pass straight through.</p>
+    <figure><img src="../assets/img/docking/tof_vs_mocap.jpg" alt="Real ToF vs mocap ideal beam during drum rotation" loading="lazy"><figcaption>Hovering next to the spinning drum: real ToF (solid) vs. the mocap ideal beam (dotted), shaded by what the cone sees.</figcaption></figure>
+    <p>Bucketing every sample against the mocap prediction showed the errors are structured, not random:</p>
+    <ul>
+      <li>About <b>73%</b> of far or saturated reads line up with a real pass-through.</li>
+      <li>On about <b>56%</b> of frames where the ideal beam goes clean through, the real sensor still reports the near wall (the cone clings to the edge).</li>
+      <li>Glancing returns off the inner wall usually come back as "no return".</li>
+      <li>A small, roughly constant radio and logging delay shifts edges by a frame or two.</li>
+    </ul>
+
+    <h3>Causal wall-isolation state machine</h3>
+    <p>The estimators need two clean things out of this messy signal: <b>true near-wall points</b> (for the center fit) and <b>wall/window transitions</b> (for the spin rate). I extract both with a state machine that only uses past samples, so it runs live. It rests on one robust fact: a window always makes the reading go <i>up</i>, a wall never does. So from the wall state it only looks for an upward jump (trailing edge into a window), and from the window state only a downward return (leading edge back to wall). Moves of the wrong sign are treated as drift or glitches. Each candidate has to persist a few samples to survive dropouts, the wall level is frozen while a departure builds so a slow cone rise is not absorbed, and the trigger is small enough that even a cone-smeared edge (about 0.1 m) still counts.</p>
+    <figure><img src="../assets/img/docking/wall_isolation.jpg" alt="Wall isolation output on a hover run" loading="lazy"><figcaption>Wall isolation on a hover run: raw ToF, the mocap ideal, the wall points kept for the center fit (green), and the tagged leading/trailing edges.</figcaption></figure>
+  </section>
+
+  <!-- ===== ESTIMATION ===== -->
+  <section class="sec">
+    <div class="strip"><h2>Finding the drum, its center, and its spin</h2></div>
+
+    <h3>Approach</h3>
+    <div class="two">
+      <div>
+        <p>A flight starts anywhere, facing anywhere. Holding position on the Flow deck, the drone sweeps yaw by ±30° (widening to ±45° if needed) and looks for a repeatable close return: readings at similar heading that are mostly valid and agree within 7 cm. The best heading is held for 4 s to confirm it is a real wall, then the drone steps in to a 0.30 m clearance at no more than 0.4 m/s. Now it is a safe distance from the wall and facing it, which is what the center fit needs.</p>
+      </div>
+      <figure class="narrower"><img src="../assets/img/docking/approach_flow.png" alt="Approach state flowchart" loading="lazy"><figcaption>Approach logic.</figcaption></figure>
+    </div>
+
+    <h3>Known-radius center fit</h3>
+    <p>Each accepted wall return becomes a point in the plane, and since every wall point must be exactly <span class="m">R</span> from the center, the center is the least-squares fit of the radial residual:</p>
+    <div class="eq">p<sub>i</sub> = p<sub>d</sub> + (r<sub>i</sub> + δ) [cos ψ<sub>i</sub>, sin ψ<sub>i</sub>]<sup>T</sup> &nbsp;&nbsp;&nbsp;&nbsp; ĉ = argmin<sub>c</sub> Σ<sub>i</sub> ( ‖p<sub>i</sub> − c‖ − R )²</div>
+    <p>Fixing <span class="m">R</span> turns the usual 3-parameter circle fit into a 2-unknown problem, which is what makes it solvable from very few points. I solve it with <b>Gauss-Newton</b>, which converges in a handful of iterations on a 2×2 system, cheap enough to run every control step. A +2.8 cm range offset <span class="m">δ</span> (the ToF reads short because it sits forward of the body origin) cut center error by another 1 to 1.5 cm.</p>
+
+    <h3>Staying drift-free in the body frame</h3>
+    <p>The drone's position and heading come from the drifting Flow EKF, so points collected in a world frame would smear. Instead, a short batch is fit in the current body frame and the estimate is carried into each new body frame every step:</p>
+    <div class="eq">c ← R(−Δψ) (c − Δp)</div>
+    <p>This keeps working across window gaps when no new wall points arrive. The estimate is always relative to where the drone is <i>right now</i>.</p>
+
+    <h3>The one real failure mode, and the fix</h3>
+    <div class="two">
+      <figure><img src="../assets/img/docking/narrow_arc.jpg" alt="Narrow arc ill-conditioning illustration" loading="lazy"><figcaption>A hover only paints a narrow arc of wall, so the center can slide along the look direction.</figcaption></figure>
+      <div>
+        <p>When all the wall points sit on one short arc (exactly what a stationary hover gives you, 10 to 40° of wall), the fit has a flat valley. The points really are on a circle, but the center is free to slide along the look direction. A naive fit was off by about <b>35 cm</b>.</p>
+        <p><b>Fix 1, widen the arc:</b> a slow triangular yaw sweep (about ±0.4 rad over 20 s, position held) paints a wide arc of wall. After the sweep the center is within a few cm (3 to 4 cm max across 29 runs).</p>
+        <p><b>Fix 2, protect it through the hover:</b> the hover that follows (needed for spin rate) would slide the center back out to 22 to 35 cm. So I freeze and propagate the swept center, and any refit is anchored to that prior:</p>
+      </div>
+    </div>
+    <div class="eq">ĉ = argmin<sub>c</sub> Σ<sub>i</sub> ( ‖p<sub>i</sub> − c‖ − R )² + λ ‖c − c<sub>0</sub>‖²</div>
+    <p>The anchor pins the weak direction to the good prior while still refining the well-observed one. With a moderate <span class="m">λ</span> the center holds at about 5 to 6 cm through 20 to 25 s of hover, with no mocap.</p>
+
+    <h3>Spin rate from window timing</h3>
+    <p>With three evenly spaced windows, each confirmed leading edge means the drum turned 2π/3:</p>
+    <div class="eq">ω̂ = (2π / n<sub>slots</sub>) / ΔT</div>
+    <p><span class="m">ΔT</span> is a running median over edge intervals; missed windows are folded back by dividing by the nearest integer multiple, and intervals that are too short (cone-split edges) are dropped. Because it rides the steady rhythm of window passes rather than any single reading, this is <b>the most robust output of the whole pipeline</b>. It is trustworthy after about three or four passes.</p>
+  </section>
+
+  <!-- ===== CONTROL ===== -->
+  <section class="sec">
+    <div class="strip"><h2>Getting in: feedforward swoop</h2></div>
+    <p>Once the center and spin rate are confident, entry is mostly a <b>feedforward</b> problem. Rather than guess where a window will be and lunge, the drone moves <i>with</i> the drum so a chosen wall edge stays fixed in its view. It orbits the center at the drum's rate while keeping its nose on the center:</p>
+    <div class="eq">ψ̇<sub>ff</sub> = ω̂, &nbsp;&nbsp; v<sub>t,ff</sub> = ω̂ ρ, &nbsp;&nbsp; ρ = r<sub>front</sub> + R</div>
+    <p><span class="m">ρ</span> is the true distance to the center, taken drift-free from the live range plus the known radius, so the angular rate becomes a lateral speed without ever touching the drifting position. Yaw rate and tangential speed share the same <span class="m">ω̂</span>, so the drone traces a smooth arc. A light PID-style trim corrects lead/lag and holds the clearance:</p>
+    <div class="eq">ψ̇ = ω̂ + ΔΩ + k<sub>ψ</sub> e<sub>ψ</sub>, &nbsp;&nbsp; v<sub>t</sub> = (ω̂ + ΔΩ) ρ, &nbsp;&nbsp; v<sub>r</sub> = k<sub>r</sub> (ρ − ρ<sub>safe</sub>)</div>
+    <p>The feedforward does the heavy lifting; the feedback only trims.</p>
+
+    <h3>Commit: advance, then dive</h3>
+    <ul>
+      <li><b>Trigger:</b> one clean wall-to-window edge seen while facing the center at the safe radius.</li>
+      <li><b>Advance:</b> co-rotate slightly ahead of the edge, but only a fraction of a half-window, since co-rotation keeps carrying the drone forward during the dive. Under-advancing on purpose is what lands it near the window center instead of hitting the trailing wall.</li>
+      <li><b>Dive:</b> drive radially inward on a smooth bell-shaped speed profile (no jerk at the wall), still co-rotating until inside <span class="m">R</span>, then brake and hold at the center.</li>
+    </ul>
+    <div class="eq">v<sub>dive</sub>(t) = 6 (ρ<sub>safe</sub> − ρ<sub>in</sub>) / T · τ (1 − τ), &nbsp;&nbsp; τ = t / T</div>
+    <p>In the swoop simulation this entered within about ±11° of the window center. The few rig-specific parameters (advance fraction, dive time, tangential scale) were tuned mostly in sim and confirmed on hardware.</p>
+
+    <h3>Exit and height compensation</h3>
+    <p>The drum is open at the top, so the drone climbs out, moves clear of the rig, and lands. One hardware catch: the drum sits on a 15 cm foam base, so flying over it makes the down-ranger read 15 cm closer and the altitude controller climbs. Lowering the height target by the base height inside its footprint keeps true altitude flat on entry.</p>
+
+    <h3>Autonomous retry</h3>
+    <p>Battery sag, a small drift in drum speed, a slightly off estimate, or a delay starting the swoop can all cause a miss. So the entry is wrapped in a recovery loop: if the drone sees wall where it expected an opening during the dive, it aborts, backs out to the safe radius, re-estimates center and spin, and tries again. In our runs it never needed more than <b>one retry</b>.</p>
+  </section>
+
+  <!-- ===== RESULTS ===== -->
+  <section class="sec">
+    <div class="strip"><h2>Results</h2></div>
+    <p>Every number here is the drone's own body-frame estimate from its ToF and Flow EKF, scored against OptiTrack as an answer key. Nothing in the loop used mocap.</p>
+    <ul>
+      <li><b>Center:</b> median error 6.0 cm, mean 6.4 cm over 19 scoreable flights on a 0.50 m drum; best flight 1.8 cm.</li>
+      <li><b>Spin rate:</b> median error 1.2%, mean 1.8%, with 22 of 26 flights within 3% (true rate about 0.83 rad/s). The one clear miss only saw five clean window passes.</li>
+      <li><b>Docking:</b> the full pipeline (estimate, hover facing the center, swoop through the first detected window, brake, exit over the top, land) flew into the spinning drum on hardware, using only the drone's own sensors. Both the retry and the height compensation were exercised.</li>
+    </ul>
+    <div class="two">
+      <figure><img src="../assets/img/docking/center_vs_normal.jpg" alt="Center error vs heading off wall normal" loading="lazy"><figcaption>Center error rises with how far the drone faces off the wall normal (r ≈ +0.54). Facing the normal is what keeps the center sharp.</figcaption></figure>
+      <figure><img src="../assets/img/docking/convergence.jpg" alt="Center and spin-rate convergence over a flight" loading="lazy"><figcaption>Center error drops to 4 to 5 cm during the yaw sweep and creeps toward 6 cm over the hover as the EKF drifts. Spin-rate error falls inside 3% after about eight windows.</figcaption></figure>
+    </div>
+    <p>The first plot confirms the loop the design was built around: off-normal readings land in the wrong place, return weakly off the shiny wall, and cover a narrower arc. Since the center is also what tells the drone where to point, a good center keeps itself good, which is why the pipeline invests so much in getting it right first.</p>
+  </section>
+
+  <!-- ===== DEMO ===== -->
+  <section class="sec" id="demo" style="scroll-margin-top:78px">
+    <div class="strip"><h2>Demo video</h2></div>
+    <figure><video controls playsinline preload="metadata"><source src="../assets/video/Team2_ACSI_FinalDemoVideo.mp4" type="video/mp4"></video><figcaption>Final demo video.</figcaption></figure>
+  </section>
+
+  <!-- ===== NEXT ===== -->
+  <section class="sec">
+    <div class="strip"><h2>Limitations and next steps</h2></div>
+    <ul>
+      <li>The shiny wall is the hardest constraint. It rules out continuous edge tracking and forces the "hold still, then commit" strategy. A surface treatment or a second look direction would open that up.</li>
+      <li>Entry works, but a systematic success-rate study across spin rates is the clearest gap.</li>
+      <li>Flying back out through a moving window (instead of over the top), and entering an accelerating drum, are natural next steps.</li>
+    </ul>
+    <p>The bigger takeaway: for small, sensing-poor robots entering known, moving structures, the answer is often not to sense more, but to let the geometry you already know do the work.</p>
+    <p style="font-size:13.5px;color:var(--faint);margin-top:22px">Team project with Nilay Marathe, Simba Gao, and Hongru Liu, advised by Prof. Mark Bedillion, Advanced Control System Integration, Carnegie Mellon University.</p>
+  </section>
+
+  <a class="back" href="../index.html#projects"><svg viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></svg> Back to projects</a>
+</main>
+
+<footer>
+  <div class="wrap foot-in" style="max-width:1080px">
+    <p><span id="yr"></span> Mugdha Meda - Portfolio</p>
+    <div class="foot-links">
+      <a href="mailto:mmeda@andrew.cmu.edu">Email</a>
+      <a href="https://linkedin.com/in/mugdha-meda" target="_blank" rel="noopener">LinkedIn</a>
+      <a href="../assets/Mugdha_Meda_Resume.pdf" target="_blank" rel="noopener">Resume</a>
+    </div>
+  </div>
+</footer>
+<script>document.getElementById('yr').textContent = new Date().getFullYear();</script>
+</body>
+</html>
