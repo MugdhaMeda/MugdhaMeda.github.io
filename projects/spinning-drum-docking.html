@@ -80,7 +80,9 @@
   figcaption{font-size:13px;color:var(--faint);margin-top:8px;line-height:1.5}
   .two{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}
   .three{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;align-items:start}
-  .two figure,.three figure{margin:0}
+  .four{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;align-items:start}
+  @media(max-width:900px){.four{grid-template-columns:1fr 1fr}}
+  .two figure,.three figure,.four figure{margin:0}
   .narrow{max-width:520px;margin-inline:auto}
   .narrower{max-width:340px;margin-inline:auto}
   @media(max-width:700px){.two,.three{grid-template-columns:1fr}}
@@ -127,13 +129,14 @@
     <div class="stat"><b>6.0 cm</b><span>median drum-center error (about 12% of the radius)</span></div>
     <div class="stat"><b>1.2%</b><span>median spin-rate error, 22 of 26 flights within 3%</span></div>
     <div class="stat"><b>~90%</b><span>enter on the first swoop, the rest on one retry</span></div>
-    <div class="stat"><b>0</b><span>mocap in the loop (OptiTrack is only the answer key)</span></div>
+    <div class="stat"><b>0</b><span>mocap in the loop (OptiTrack as ground truth)</span></div>
   </div>
 
-  <div class="three" style="margin-top:22px">
+  <div class="four" style="margin-top:22px">
     <figure><video autoplay muted loop playsinline preload="metadata" controls><source src="../assets/video/hover_enter.mp4" type="video/mp4"></video><figcaption>Hover, estimate, and enter.</figcaption></figure>
     <figure><video autoplay muted loop playsinline preload="metadata" controls><source src="../assets/video/FullPipeline_SingleSwoopx2.75.mp4" type="video/mp4"></video><figcaption>Full pipeline, single swoop (2.75x).</figcaption></figure>
     <figure><video autoplay muted loop playsinline preload="metadata" controls><source src="../assets/video/FullPipeline_Robust_Swoop_Croppedx2.75.mp4" type="video/mp4"></video><figcaption>Full pipeline with the retry logic (2.75x).</figcaption></figure>
+    <figure><video autoplay muted loop playsinline preload="metadata" controls><source src="../assets/video/2Dsim_pipeline_without_center_estim.mp4" type="video/mp4"></video><figcaption>Full pipeline in the 2D sim.</figcaption></figure>
   </div>
 
   <!-- ===== THE PROBLEM ===== -->
@@ -154,7 +157,7 @@
     <div class="strip"><h2>The key idea</h2></div>
     <p>Two decisions shape the whole pipeline.</p>
     <p><b>1. Never estimate anything in a world frame.</b> Since the only position signal drifts, every estimate lives in the drone's body frame and is refreshed over short windows. Drift never gets the chance to build up inside an estimate before it is used.</p>
-    <p><b>2. Let the known radius stand in for missing sensing.</b> One range tells you how far the wall is, not which way it faces. But a wall point seen at range <span class="m">r</span> must sit exactly <span class="m">R</span> from the center, so a few wall points from slightly different look directions pin the center down. Knowing the center means knowing the wall normal, and facing the normal is what makes every other reading clean: the range is radial, the cone straddles a window symmetrically, and the wall-to-window timing is crisp. So the center estimate is the thing everything else hangs on.</p>
+    <p><b>2. Use known geometry to work out where the drone is relative to the drum.</b> What the drone really needs is its own position and heading with respect to the cylinder, and one range only tells you how far the wall is, not which way it faces. But a wall point seen at range <span class="m">r</span> must sit exactly <span class="m">R</span> from the center, so a few wall points from slightly different look directions pin the center down. Knowing the center means knowing the wall normal, and facing the normal is what makes every other reading clean: the range is radial, the cone straddles a window symmetrically, and the wall-to-window timing is crisp. So instead of trying to localize in the room, the smart move is to estimate the drum center: it gives position and orientation relative to the drum in one shot, and everything else hangs on it.</p>
     <figure class="narrow"><img src="../assets/img/docking/sim.png" alt="Top-down 2D simulation of the drone, ranger beam and slotted drum" loading="lazy"><figcaption>The top-down 2D sim. The drone holds a safe radius with its beam on the center; the estimator reports a center ĉ, and since R is known, the full wall circle (dashed).</figcaption></figure>
   </section>
 
@@ -165,8 +168,13 @@
       <figure><img src="../assets/img/spinning_docking_labeled.jpeg" alt="Labeled photo of the spinning drum rig" loading="lazy"><figcaption>The rig: a slotted polyurethane sheet held circular by 3D-printed U-channels, riding on roller balls above a stationary motor base.</figcaption></figure>
       <div>
         <p>The drum had to spin steadily and, most importantly, <b>not precess</b>, since a wobbling drum moves the windows out of plane and breaks the geometry. A slotted polyurethane sheet slides into 3D-printed U-channel arcs that hold it round. That upper stage rides on steel roller-ball casters between acrylic plates, which take the load and stop it tilting. A Pololu gearmotor with an Arduino PI speed loop holds a near-constant rate. The drum is about 0.50 m across and each window is about 0.26 × 0.28 m.</p>
+      </div>
+    </div>
+    <div class="two" style="margin-top:18px">
+      <div>
         <p>Before flying anything, I built a <b>top-down 2D simulator</b> at 100 Hz to develop every algorithm. The ranger is modeled as a ray-circle intersection that decides whether the beam hits wall, goes through a window to the back wall, or passes clean through. To keep the controllers honest, the pose they see carries a fixed 2.5 cm bias, correlated noise, yaw noise, and 20% perturbations on spin rate and executed velocity. The controller only gets noisy pose and range and returns velocity and yaw-rate commands, the same interface as the real <code>cflib</code> link, so code moved from sim to hardware with very few changes.</p>
       </div>
+      <figure><video autoplay muted loop playsinline preload="metadata" controls><source src="../assets/video/2Dsim_cylinder_center_estm_only.mp4" type="video/mp4"></video><figcaption>2D sim: estimating the cylinder center from wall points.</figcaption></figure>
     </div>
   </section>
 
@@ -236,26 +244,9 @@
   <!-- ===== CONTROL ===== -->
   <section class="sec">
     <div class="strip"><h2>Getting in: feedforward swoop</h2></div>
-    <p>Once the center and spin rate are confident, entry is mostly a <b>feedforward</b> problem. Rather than guess where a window will be and lunge, the drone moves <i>with</i> the drum so a chosen wall edge stays fixed in its view. It orbits the center at the drum's rate while keeping its nose on the center:</p>
-    <div class="eq">ψ̇<sub>ff</sub> = ω̂, &nbsp;&nbsp; v<sub>t,ff</sub> = ω̂ ρ, &nbsp;&nbsp; ρ = r<sub>front</sub> + R</div>
-    <p><span class="m">ρ</span> is the true distance to the center, taken drift-free from the live range plus the known radius, so the angular rate becomes a lateral speed without ever touching the drifting position. Yaw rate and tangential speed share the same <span class="m">ω̂</span>, so the drone traces a smooth arc. A light PID-style trim corrects lead/lag and holds the clearance:</p>
-    <div class="eq">ψ̇ = ω̂ + ΔΩ + k<sub>ψ</sub> e<sub>ψ</sub>, &nbsp;&nbsp; v<sub>t</sub> = (ω̂ + ΔΩ) ρ, &nbsp;&nbsp; v<sub>r</sub> = k<sub>r</sub> (ρ − ρ<sub>safe</sub>)</div>
-    <p>The feedforward does the heavy lifting; the feedback only trims.</p>
-
-    <h3>Commit: advance, then dive</h3>
-    <ul>
-      <li><b>Trigger:</b> one clean wall-to-window edge seen while facing the center at the safe radius.</li>
-      <li><b>Advance:</b> co-rotate slightly ahead of the edge, but only a fraction of a half-window, since co-rotation keeps carrying the drone forward during the dive. Under-advancing on purpose is what lands it near the window center instead of hitting the trailing wall.</li>
-      <li><b>Dive:</b> drive radially inward on a smooth bell-shaped speed profile (no jerk at the wall), still co-rotating until inside <span class="m">R</span>, then brake and hold at the center.</li>
-    </ul>
-    <div class="eq">v<sub>dive</sub>(t) = 6 (ρ<sub>safe</sub> − ρ<sub>in</sub>) / T · τ (1 − τ), &nbsp;&nbsp; τ = t / T</div>
-    <p>In the swoop simulation this entered within about ±11° of the window center. The few rig-specific parameters (advance fraction, dive time, tangential scale) were tuned mostly in sim and confirmed on hardware.</p>
-
-    <h3>Exit and height compensation</h3>
-    <p>The drum is open at the top, so the drone climbs out, moves clear of the rig, and lands. One hardware catch: the drum sits on a 15 cm foam base, so flying over it makes the down-ranger read 15 cm closer and the altitude controller climbs. Lowering the height target by the base height inside its footprint keeps true altitude flat on entry.</p>
-
-    <h3>Autonomous retry</h3>
-    <p>Battery sag, a small drift in drum speed, a slightly off estimate, or a delay starting the swoop can all cause a miss. So the entry is wrapped in a recovery loop: if the drone sees wall where it expected an opening during the dive, it aborts, backs out to the safe radius, re-estimates center and spin, and tries again. In our runs it never needed more than <b>one retry</b>.</p>
+    <p>Once the center and spin rate are known, getting in is mostly <b>feedforward</b>. Instead of predicting where a window will be and lunging at it, the drone <b>co-rotates with the drum</b>: it orbits the center at the drum's rate with its nose on the center, so a window edge stays still in its view.</p>
+    <div class="eq">ψ̇ = ω̂, &nbsp;&nbsp; v<sub>t</sub> = ω̂ ρ, &nbsp;&nbsp; ρ = r<sub>front</sub> + R</div>
+    <p><span class="m">ρ</span> comes from the live range plus the known radius, so the command never touches the drifting position. A light PID trim holds the clearance and fixes small lead/lag. When a clean wall-to-window edge goes by, the drone advances slightly ahead of it, dives radially inward on a smooth speed profile while still co-rotating, brakes inside, and climbs out over the open top. If it sees wall where it expected a window, it backs out, re-estimates, and tries again; it never needed more than <b>one retry</b>. The full controller is in the <a href="../assets/reports/docking-spinning-final-report.pdf" target="_blank" rel="noopener" style="text-decoration:underline">report</a>.</p>
   </section>
 
   <!-- ===== RESULTS ===== -->
@@ -289,7 +280,6 @@
       <li>Flying back out through a moving window (instead of over the top), and entering an accelerating drum, are natural next steps.</li>
     </ul>
     <p>The bigger takeaway: for small, sensing-poor robots entering known, moving structures, the answer is often not to sense more, but to let the geometry you already know do the work.</p>
-    <p style="font-size:13.5px;color:var(--faint);margin-top:22px">Team project with Nilay Marathe, Simba Gao, and Hongru Liu, advised by Prof. Mark Bedillion, Advanced Control System Integration, Carnegie Mellon University.</p>
   </section>
 
   <a class="back" href="../index.html#projects"><svg viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></svg> Back to projects</a>
