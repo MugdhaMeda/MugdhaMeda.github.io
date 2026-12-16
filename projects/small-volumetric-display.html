@@ -150,8 +150,8 @@
     <ul>
       <li><b>Power across the gap.</b> A 3S LiPo in the base drives a wireless charging TX coil. The RX coil on the spinning top sits less than 1 cm above it and puts out 5 V, the same trick cheap wireless phone chargers use. No slip rings, and no battery spinning with the board.</li>
       <li><b>Display.</b> An Adafruit 16×9 Charlieplexed LED matrix on an IS31FL3731 driver, which can PWM every LED over I²C.</li>
-      <li><b>Brain.</b> A Seeed XIAO nRF52840 Plus (after the Raspberry Pi Pico I started with got burnt), which drives the LED driver and the motor driver.</li>
-      <li><b>Knowing where it is.</b> A Hall effect sensor on the top passes over a stack of magnets on the base once per turn. That pulse marks the zero angle, so the image cannot drift, and the time between pulses gives the speed.</li>
+      <li><b>MCU.</b> A Seeed XIAO nRF52840 Plus (after the Raspberry Pi Pico I started with got burnt), which drives the LED driver and the motor driver.</li>
+      <li><b>Drift anchor.</b> A Hall effect sensor on the top passes over a stack of magnets on the base once per turn. That pulse marks the zero angle, so the image cannot drift, and the time between pulses gives the speed.</li>
       <li><b>Spin.</b> A small brushed DC motor, held at speed by the XIAO using the Hall timing.</li>
     </ul>
     <div class="eq" style="font-family:Inter,system-ui,sans-serif;font-size:14px;white-space:normal">Battery → TX coil <span style="color:var(--faint)">(&lt;1 cm air gap)</span> RX coil → XIAO → LED driver + motor driver &nbsp;&nbsp;·&nbsp;&nbsp; Hall sensor → XIAO</div>
@@ -183,7 +183,7 @@
 
   <!-- ===== PROBLEMS ===== -->
   <section class="sec">
-    <div class="strip"><h2>What went wrong, and the fixes</h2></div>
+    <div class="strip"><h2>Issues encountered and fixes</h2></div>
     <ul>
       <li><b>The LED board was too slow.</b> Rewriting the brightness of all 144 LEDs took ~3.3 ms, but each angle only gets ~1 ms at 1200 rpm. I now set every brightness once at startup and per angle only send which LEDs are on or off: 18 bytes, ~0.45 ms.</li>
       <li><b>The display never started.</b> The first Hall pulse after power-on looked like one very long turn, and the code then rejected every real turn after it. Now it ignores the first pulse and re-learns the speed if several turns in a row disagree.</li>
