@@ -247,6 +247,7 @@
   /* JS re-lays the gallery into left-to-right columns (so reading order runs across rows) */
   .art-grid.js{columns:auto;display:flex;gap:18px;align-items:flex-start}
   .art-col{flex:1;min-width:0}
+  .art-wrap{max-width:1520px}  /* art tab runs wider than the rest of the site to fit 4-5 per row */
   .art-item{break-inside:avoid;margin:0 0 18px;border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;background:#fff;box-shadow:var(--shadow)}
   .art-item img{width:100%;height:auto;display:block;cursor:zoom-in}
   .art-item .carousel{background:#fff;border-bottom:none}
@@ -255,7 +256,6 @@
   .art-item .slide img{aspect-ratio:auto;object-fit:contain}
   .art-item .dot{background:rgba(0,0,0,.25)}
   .art-item .dot.active{background:#111}
-  .art-note{font-size:12px;color:var(--faint);padding:8px 12px;border-top:1px solid var(--line-2)}
   .lightbox{position:fixed;inset:0;z-index:100;background:rgba(0,0,0,.88);display:none;align-items:center;justify-content:center;padding:24px;cursor:zoom-out}
   .lightbox.open{display:flex}
   .lightbox img{max-width:100%;max-height:100%;border-radius:6px;box-shadow:0 10px 40px rgba(0,0,0,.5)}
@@ -863,10 +863,10 @@
        To add a drawing: copy one <div class="art-item"> line and change the file name.
        Sets: most finished first, rough sketch last. Clicking any image opens it full screen. -->
   <section class="panel" id="art">
-    <div class="wrap panel-top">
+    <div class="wrap panel-top art-wrap">
       <div class="strip">
         <h2>Art</h2>
-        <p>Pencil, ink, and watercolor, mostly people. Click any piece to see it bigger.</p>
+        <p>Some random sketches, pencil, ink, watercolor, usually. Click to view larger :)</p>
       </div>
       <div class="art-grid">
         <div class="art-item">
@@ -880,7 +880,6 @@
             <button class="cbtn next" aria-label="Next">&#8250;</button>
             <div class="dots"></div>
           </div>
-          <div class="art-note">Swipe for close-ups</div>
         </div>
         <div class="art-item">
           <div class="carousel" data-carousel>
@@ -892,7 +891,6 @@
             <button class="cbtn next" aria-label="Next">&#8250;</button>
             <div class="dots"></div>
           </div>
-          <div class="art-note">Swipe for the sketch underneath</div>
         </div>
         <div class="art-item"><img src="assets/art/17845544193378936.jpg" alt="Drawing by Mugdha Meda" loading="lazy"></div>
         <div class="art-item">
@@ -906,7 +904,6 @@
             <button class="cbtn next" aria-label="Next">&#8250;</button>
             <div class="dots"></div>
           </div>
-          <div class="art-note">Swipe for the sketch underneath</div>
         </div>
         <div class="art-item"><img src="assets/art/18051586435317328.jpg" alt="Drawing by Mugdha Meda" loading="lazy"></div>
         <div class="art-item">
@@ -919,7 +916,6 @@
             <button class="cbtn next" aria-label="Next">&#8250;</button>
             <div class="dots"></div>
           </div>
-          <div class="art-note">Swipe for the sketch underneath</div>
         </div>
         <div class="art-item"><img src="assets/art/18123691234521643.jpg" alt="Drawing by Mugdha Meda" loading="lazy"></div>
         <div class="art-item">
@@ -932,7 +928,6 @@
             <button class="cbtn next" aria-label="Next">&#8250;</button>
             <div class="dots"></div>
           </div>
-          <div class="art-note">Swipe for the sketch underneath</div>
         </div>
         <div class="art-item"><img src="assets/art/17913608326997555.jpg" alt="Drawing by Mugdha Meda" loading="lazy"></div>
         <div class="art-item"><img src="assets/art/17880655610639005.jpg" alt="Drawing by Mugdha Meda" loading="lazy"></div>
@@ -1074,7 +1069,7 @@
     var current = 0;
     function layout(){
       var w = grid.clientWidth || window.innerWidth;
-      var n = w > 860 ? 3 : (w > 520 ? 2 : 1);
+      var n = w >= 1300 ? 5 : w >= 1000 ? 4 : w >= 700 ? 3 : w >= 460 ? 2 : 1;
       if(n === current) return;
       current = n;
       grid.classList.add('js');
